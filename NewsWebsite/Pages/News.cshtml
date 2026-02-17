@@ -1,0 +1,206 @@
+﻿@page "{id:int}"
+@model NewsModel
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@{
+    ViewData["Title"] = Model.CurrentNews?.Title ?? "News";
+    var request = HttpContextAccessor.HttpContext?.Request;
+    var currentUrl = $"{request?.Scheme}://{request?.Host}{request?.Path}";
+    var newsTitle = Model.CurrentNews?.Title ?? "";
+    var newsSummary = Model.CurrentNews?.Summary ?? "";
+    var postText = $"{newsTitle}\n{newsSummary}\n\nRead more: {currentUrl}";
+    var fallbackUrl = $"https://www.linkedin.com/sharing/share-offsite/?url={Uri.EscapeDataString(currentUrl)}";
+}
+
+@section MetaTags {
+    @if (Model.CurrentNews != null)
+    {
+        <!-- Open Graph for Facebook and LinkedIn -->
+        <meta property="og:type" content="article" />
+        <meta property="og:title" content="@Model.CurrentNews.Title" />
+        <meta property="og:description" content="@Model.CurrentNews.Summary" />
+        <meta property="og:image" content="@Model.CurrentNews.ImageUrl" />
+        <meta property="og:url" content="@currentUrl" />
+        <meta property="og:site_name" content="News Today" />
+        
+        <!-- Article specific -->
+        <meta property="article:published_time" content="@Model.CurrentNews.PublishedDate.ToString("yyyy-MM-ddTHH:mm:ssZ")" />
+        <meta property="article:author" content="@Model.CurrentNews.Author" />
+        
+        <!-- Twitter Card -->
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="@Model.CurrentNews.Title" />
+        <meta name="twitter:description" content="@Model.CurrentNews.Summary" />
+        <meta name="twitter:image" content="@Model.CurrentNews.ImageUrl" />
+    }
+}
+
+@if (Model.CurrentNews != null)
+{
+    <article class="news-detail">
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <a asp-page="/Index" class="btn btn-outline-secondary mb-4">
+                    ← Back to news
+                </a>
+
+                <div class="card shadow">
+                    <img src="@Model.CurrentNews.ImageUrl" class="card-img-top" alt="@Model.CurrentNews.Title" style="max-height: 400px; object-fit: cover;">
+                    <div class="card-body p-4 p-md-5">
+                        <h1 class="card-title mb-3">@Model.CurrentNews.Title</h1>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                            <div class="text-muted">
+                                <span class="me-3">?? @Model.CurrentNews.PublishedDate.ToString("dd MMMM yyyy")</span>
+                                <span>?? @Model.CurrentNews.Author</span>
+                            </div>
+                            <div class="d-flex gap-2 flex-wrap share-buttons">
+                                <button type="button"
+                                   onclick="shareOffsite('@Html.Raw(currentUrl)')"
+                                   class="btn btn-sm btn-linkedin-offsite"
+                                   title="1. Share Offsite URL (official, link only)">
+                                    <i class="bi bi-link-45deg"></i> Offsite
+                                </button>
+                                <button type="button"
+                                   onclick="shareFeedText('@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(postText))')"
+                                   class="btn btn-sm btn-linkedin-feed"
+                                   title="2. Feed + Text (unofficial, with text)">
+                                    <i class="bi bi-chat-left-text"></i> Feed
+                                </button>
+                                <button type="button"
+                                   onclick="shareWebApi('@Html.Raw(currentUrl)', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(newsTitle))', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(newsSummary))')"
+                                   class="btn btn-sm btn-linkedin-webshare"
+                                   title="3. Web Share API (generic, not LinkedIn-specific)">
+                                    <i class="bi bi-share"></i> Web Share
+                                </button>
+                                <button type="button"
+                                   onclick="shareDeepLink('@Html.Raw(currentUrl)', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(newsTitle))', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(newsSummary))', '@Html.Raw(fallbackUrl)')"
+                                   class="btn btn-sm btn-linkedin-deeplink"
+                                   title="4. Deep Link linkedin:// (unofficial, mobile only)">
+                                    <i class="bi bi-phone"></i> Deep Link
+                                </button>
+                                <button type="button"
+                                   onclick="shareOAuth(@Model.CurrentNews.Id)"
+                                   class="btn btn-sm btn-linkedin-oauth"
+                                   title="5. OAuth 2.0 + Posts API (official, server-side)">
+                                    <i class="bi bi-shield-lock"></i> OAuth API
+                                </button>
+                            </div>
+                        </div>
+
+                        <p class="lead text-muted mb-4">@Model.CurrentNews.Summary</p>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="news-content">
+                            <p class="fs-5">@Model.CurrentNews.Content</p>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <a asp-page="/Index" class="btn btn-outline-secondary">
+                                ← Back to news
+                            </a>
+                            <div class="d-flex gap-2 flex-wrap share-buttons">
+                                <button type="button"
+                                   onclick="shareOffsite('@Html.Raw(currentUrl)')"
+                                   class="btn btn-sm btn-linkedin-offsite"
+                                   title="1. Share Offsite URL (official, link only)">
+                                    <i class="bi bi-link-45deg"></i> Offsite
+                                </button>
+                                <button type="button"
+                                   onclick="shareFeedText('@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(postText))')"
+                                   class="btn btn-sm btn-linkedin-feed"
+                                   title="2. Feed + Text (unofficial, with text)">
+                                    <i class="bi bi-chat-left-text"></i> Feed
+                                </button>
+                                <button type="button"
+                                   onclick="shareWebApi('@Html.Raw(currentUrl)', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(newsTitle))', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(newsSummary))')"
+                                   class="btn btn-sm btn-linkedin-webshare"
+                                   title="3. Web Share API (generic, not LinkedIn-specific)">
+                                    <i class="bi bi-share"></i> Web Share
+                                </button>
+                                <button type="button"
+                                   onclick="shareDeepLink('@Html.Raw(currentUrl)', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(newsTitle))', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(newsSummary))', '@Html.Raw(fallbackUrl)')"
+                                   class="btn btn-sm btn-linkedin-deeplink"
+                                   title="4. Deep Link linkedin:// (unofficial, mobile only)">
+                                    <i class="bi bi-phone"></i> Deep Link
+                                </button>
+                                <button type="button"
+                                   onclick="shareOAuth(@Model.CurrentNews.Id)"
+                                   class="btn btn-sm btn-linkedin-oauth"
+                                   title="5. OAuth 2.0 + Posts API (official, server-side)">
+                                    <i class="bi bi-shield-lock"></i> OAuth API
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </article>
+}
+
+<style>
+    /* 1. Share Offsite (official) - LinkedIn Blue */
+    .btn-linkedin-offsite {
+        background-color: #0A66C2;
+        border-color: #0A66C2;
+        color: white;
+    }
+    .btn-linkedin-offsite:hover {
+        background-color: #004182;
+        border-color: #004182;
+        color: white;
+    }
+    /* 2. Feed + Text (unofficial) - Green */
+    .btn-linkedin-feed {
+        background-color: #198754;
+        border-color: #198754;
+        color: white;
+    }
+    .btn-linkedin-feed:hover {
+        background-color: #146c43;
+        border-color: #146c43;
+        color: white;
+    }
+    /* 3. Web Share API - Teal */
+    .btn-linkedin-webshare {
+        background-color: #0dcaf0;
+        border-color: #0dcaf0;
+        color: #000;
+    }
+    .btn-linkedin-webshare:hover {
+        background-color: #0aa2c0;
+        border-color: #0aa2c0;
+        color: #000;
+    }
+    /* 4. Deep Link - Orange */
+    .btn-linkedin-deeplink {
+        background-color: #fd7e14;
+        border-color: #fd7e14;
+        color: white;
+    }
+    .btn-linkedin-deeplink:hover {
+        background-color: #ca6510;
+        border-color: #ca6510;
+        color: white;
+    }
+    /* 5. OAuth + API (official, premium) - Dark */
+    .btn-linkedin-oauth {
+        background-color: #1B1F3B;
+        border-color: #1B1F3B;
+        color: white;
+    }
+    .btn-linkedin-oauth:hover {
+        background-color: #0d1025;
+        border-color: #0d1025;
+        color: white;
+    }
+    .news-content {
+        line-height: 1.8;
+    }
+    .share-buttons .btn {
+        font-size: 0.8rem;
+    }
+</style>
